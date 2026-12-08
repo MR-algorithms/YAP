@@ -9,6 +9,30 @@
 
 namespace Yap{struct IData; }
 
+
+
+struct RawDataInfo
+{
+    unsigned int freq_point_count;
+    unsigned int phase_point_count;
+    unsigned int slice_count;
+    unsigned int dim4;
+    unsigned int dim5;
+    unsigned int dim6;
+    unsigned int channel_count;
+
+    RawDataInfo() : freq_point_count(0), phase_point_count(0), slice_count(0), dim4(0), dim5(0), dim6(0), channel_count(0) {}
+    bool operator == (const RawDataInfo& rhs) const{
+        return freq_point_count == rhs.freq_point_count &&
+            phase_point_count == rhs.phase_point_count &&
+            slice_count == rhs.slice_count &&
+            dim4 == rhs.dim4 &&
+            dim5 == rhs.dim5 &&
+            dim6 == rhs.dim6 &&
+            channel_count == rhs.channel_count;
+    }
+};
+
 class DataManager
 {
 public:
@@ -29,17 +53,21 @@ public:
 private:
     DataManager();
     static DataManager s_instance;
+    RawDataInfo _dataInfo;
+
+    Yap::SmartPtr<IProcessor> _pipeline;
 
     bool LoadFidRecon(const QString& file_path);
 
-    bool DoPipeline(const QString& file_path, const QString& pipe);
+    bool ProcessFidfile(const QString& file_path, const QString& pipe);
 
     Yap::SmartPtr<Yap::IData> CreateDemoIData2D();
     Yap::SmartPtr<Yap::IData> CreateDemoIData1D();
     Yap::SmartPtr<Yap::IData> CreateIData1D(SampleDataData &data);
 
     bool NewScan(SampleDataStart &start);
-    bool Go(SampleDataData &data);
+    bool InputToPipeline(SampleDataData &data);
+    bool DrawData1D(SampleDataData &data);
     bool End(SampleDataEnd &end);
 
     /*

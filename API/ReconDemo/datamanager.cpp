@@ -47,7 +47,8 @@ bool DataManager::RecieveData(DataPackage &package, int cmd_id)
     {
         SampleDataData data;
         MessageProcess::Unpack(package, data);
-        Go(data);
+        InputToPipeline(data);
+        DrawData1D(data);
 
     }
         break;
@@ -67,12 +68,21 @@ bool DataManager::RecieveData(DataPackage &package, int cmd_id)
     return true;
 }
 
+bool DataManager::InputToPipeline(SampleDataData &data)
+{
+    //不断把接收到的数据送入装配号的处理流水线。
+    return true;
+}
 bool DataManager::NewScan(SampleDataStart &start)
 {
+    _dataInfo.freq_point_count = start.dim1_size;
+    _dataInfo.phase_point_count = start.dim2_size;
+    _dataInfo.slice_count = start.dim3_size;
+    _dataInfo.channel_count = start.d
     return true;
 }
 
-bool DataManager::Go(SampleDataData &data)
+bool DataManager::DrawData1D(SampleDataData &data)
 {
     try
     {
@@ -143,17 +153,17 @@ bool DataManager::Load(const QString& file_path)
 bool DataManager::LoadFidRecon(const QString& file_path)
 {
     QFileInfo file_info(file_path);
-    auto file_name = file_info.baseName();
+    //auto file_name = file_info.baseName();
     auto path = file_info.path();
 
-    if (!DoPipeline(file_path, QString("config//pipelines//niumag_recon.pipeline")))
+    if (!ProcessFidfile(file_path, QString("config//pipelines//niumag_recon.pipeline")))
         return false;
 
     return true;
 }
 
 
-bool DataManager::DoPipeline(const QString &file_path, const QString &pipe)
+bool DataManager::ProcessFidfile(const QString &file_path, const QString &pipe)
 {
 
    Yap::PipelineCompiler compiler;
