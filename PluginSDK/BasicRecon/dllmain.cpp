@@ -5,6 +5,7 @@
 #include "Algorithm2DWrapper.h"
 #include "CalcuArea.h"
 #include "ChannelDataCollector.h"
+#include "ChannelImageDataCollector.h"
 #include "ChannelIterator.h"
 #include "ChannelMerger.h"
 #include "CmrDataReader.h"
@@ -34,8 +35,18 @@
 #include "SliceIterator.h"
 #include "SliceMerger.h"
 #include "SliceSelector.h"
+#include "ChannelSelector.h"
 #include "SubSampling.h"
+#include "RadialSampling.h"
 #include "ZeroFilling.h"
+#include "DeOversampling.h"
+#include "SimpleGrid.h"
+#include "DrawlineOnImage.h"
+#include "Flip.h"
+
+//#include "IceReceiver.h"
+
+#include "IcePeFt.h"
 
 #include "Implement/LogUserImpl.h"
 #include "Implement/YapImplement.h"
@@ -52,6 +63,7 @@ extern "C" {
 BEGIN_DECL_PROCESSORS
 	ADD_PROCESSOR(CalcuArea)
 	ADD_PROCESSOR(ChannelDataCollector)
+	ADD_PROCESSOR(ChannelImageDataCollector)
 	ADD_PROCESSOR(ChannelIterator)
 	ADD_PROCESSOR(ChannelMerger)
 	ADD_PROCESSOR(CmrDataReader)
@@ -80,8 +92,18 @@ BEGIN_DECL_PROCESSORS
 	ADD_PROCESSOR(SliceIterator)
 	ADD_PROCESSOR(SliceMerger)
 	ADD_PROCESSOR(SliceSelector)
+	ADD_PROCESSOR(ChannelSelector)
 	ADD_PROCESSOR(SubSampling)
+	ADD_PROCESSOR(RadialSampling)
+	ADD_PROCESSOR(DrawlineOnImage)
 	ADD_PROCESSOR(ZeroFilling)
+	ADD_PROCESSOR(DeOversampling)
+	ADD_PROCESSOR(SimpleGrid)
+	ADD_PROCESSOR(Flip)
+
+	//ADD_PROCESSOR(IceReceiver)
+	
+	ADD_PROCESSOR(IcePeFt)
 	ADD(L"HFlipFloat", new Algorithm2DInPlaceWrapper<float>(hflip<float>, L"HFlipFloat"))
 END_DECL_PROCESSORS
 

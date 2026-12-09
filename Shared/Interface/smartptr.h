@@ -118,7 +118,8 @@ public:
 	}
 
 	template <typename SOURCE_TYPE>
-	SmartPtr(const SmartPtr<SOURCE_TYPE>& source)
+	SmartPtr(const SmartPtr<SOURCE_TYPE>& source)//missing ":_pointer(source._pointer)"
+												 //May be this function is not called in any code. 
 	{
 		if (source.get() == nullptr)
 			return;
@@ -128,7 +129,7 @@ public:
 
 		auto shared_object = dynamic_cast<ISharedObject*>(_pointer);
 		assert(shared_object && "Only type derived from ISharedObject can be wrapped in SmartPtr.");
-		shared_object->Lock();
+		shared_object->Lock(); //Need Lock again in pointer assignment.
 	}
 
 	SmartPtr(SmartPtr<TYPE>&& source) : _pointer(source._pointer)
@@ -145,7 +146,7 @@ public:
 		auto shared_pointer = dynamic_cast<ISharedObject*>(_pointer);
 		if (shared_pointer != nullptr)
 		{
-			shared_pointer->Lock();
+			shared_pointer->Lock(); //why needs Lock in this right reference, while there's no lock in the following "operator =".
 		}
 	}
 
@@ -307,15 +308,20 @@ template <typename TYPE>
 SmartPtr<TYPE> YapClone(TYPE * object)
 {
 	assert(object != nullptr);
-	assert(dynamic<IClonable*>(object) != nullptr && "The object must implement IClonable.");
-	assert(dynamic<ISharedObject*>(object) != nullptr && "The object must implement ISharedObject.");
+	assert(dynamic_cast<IClonable*>(object) != nullptr && "The object must implement IClonable.");
+	assert(dynamic_cast<ISharedObject*>(object) != nullptr && "The object must implement ISharedObject.");
 }
 
 }; // namespace YAP
 
-#define IMPLEMENT_CLONE(class_name) private:\
+#define IMPLEMENT_CLONE(my_class) private:\
 virtual ISharedObject * Clone() const override {\
-	return new (std::nothrow) class_name(*this);}
+	return new (std::nothrow) my_class(*this);}
+
+#define IMPLEMENT_CLONE2(my_class, my_interface) private:\
+virtual my_interface * Clone() const override {\
+	return new (std::nothrow) my_class(*this);}
+
 
 #define IMPLEMENT_LOCK_RELEASE private:\
 virtual void Release() override{\
@@ -326,7 +332,10 @@ virtual void Lock() override{\
 	++_use_count;}\
 unsigned int _use_count = 0;
 
-#define IMPLEMENT_SHARED(class_name) IMPLEMENT_LOCK_RELEASE \
-IMPLEMENT_CLONE(class_name)
+#define IMPLEMENT_SHARED(my_class) IMPLEMENT_LOCK_RELEASE \
+IMPLEMENT_CLONE(my_class)
+
+#define IMPLEMENT_SHARED2(my_class, my_interface) IMPLEMENT_LOCK_RELEASE \
+IMPLEMENT_CLONE2(my_class, my_interface)
 
 #endif

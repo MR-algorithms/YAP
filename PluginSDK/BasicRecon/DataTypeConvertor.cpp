@@ -48,6 +48,8 @@ Yap::SmartPtr<IData> DataTypeConvertor::GetConvertedData(IData* data)
 
 	auto input_end = input + helper.GetDataSize();
 
+	
+
 	while (input != input_end)
 	{
 		ConvertElement(*(input++), *(output++));
@@ -109,7 +111,6 @@ Yap::SmartPtr<IData> DataTypeConvertor::Convert<complex<float>>(IData * input, i
 DataTypeConvertor::DataTypeConvertor(void):
 	ProcessorImpl(L"DataTypeConvertor")
 {
-	LOG_TRACE(L"DataTypeConvertor constructor called.", L"BasicRecon");
 	AddInput(L"Input", YAP_ANY_DIMENSION, DataTypeAll);
 
 	AddOutput(L"Bool", YAP_ANY_DIMENSION, DataTypeBool);
@@ -127,7 +128,6 @@ DataTypeConvertor::DataTypeConvertor(void):
 DataTypeConvertor::DataTypeConvertor(const DataTypeConvertor& rhs) :
 	ProcessorImpl(rhs)
 {
-	LOG_TRACE(L"DataTypeConvertor copy constructor called.", L"BasicRecon");
 }
 
 DataTypeConvertor::~DataTypeConvertor()
@@ -174,6 +174,7 @@ bool Yap::DataTypeConvertor::Input(const wchar_t * port, IData * data)
 	if (std::wstring(port) != L"Input")
 		return false;
 
+	LOG_TRACE(L"<DataTypeConvertor>::Input-----Enter...", L"BasicRecon");
 	bool success = true;
 	switch (data->GetDataType())
 	{
@@ -182,10 +183,33 @@ bool Yap::DataTypeConvertor::Input(const wchar_t * port, IData * data)
 	case DataTypeUnsignedChar:
 		return ConvertAndFeed<unsigned char>(data);
 	case DataTypeShort:
+
 		return ConvertAndFeed<short>(data);
 	case DataTypeUnsignedShort:
+	
 		return ConvertAndFeed<unsigned short>(data);
 	case DataTypeFloat:
+	{
+		DataHelper helper(data);
+		float * merge_cursor = Yap::GetDataArray<float>(data);
+		//float * merge_end = merge_cursor + helper.GetBlockSize(DimensionSlice);
+		int x = helper.GetBlockSize(DimensionSlice);
+		int y = helper.GetDataSize();
+		float * merge_end = merge_cursor + helper.GetDataSize();
+		//
+		auto result = std::minmax_element(merge_cursor, merge_end);
+		decltype(*result.first) min_data = *result.first;
+		decltype(*result.first) max_data = *result.second;
+
+		double c = 4095 / (max_data - min_data);
+		double d = -4095 * min_data / (max_data - min_data);
+		//
+
+		for (; merge_cursor < merge_end; ++merge_cursor)
+		{
+			*merge_cursor = (*merge_cursor) * c + d;
+		}
+	}
 		return ConvertAndFeed<float>(data);
 	case DataTypeDouble:
 		return ConvertAndFeed<double>(data);

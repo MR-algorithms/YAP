@@ -1,5 +1,5 @@
 #include "CompositeProcessor.h"
-
+#include "LogUserImpl.h"
 #include <utility>
 
 using namespace Yap;
@@ -55,6 +55,25 @@ bool Yap::CompositeProcessor::Input(const wchar_t * port, IData * data)
 		return false;
 
 	return iter->second.processor->Input(iter->second.port.c_str(), data);
+}
+
+bool Yap::CompositeProcessor::ProcessTimer()
+{
+	std::map<std::wstring, Anchor>::iterator iter;
+	iter = _inputs.begin();
+
+	//wstring info = wstring(L"<CompositeProcessor>") + wstring(GetInstanceId()) + L"::ProcessTimer()--- Enter...";
+	//LOG_TRACE(info.c_str(), L"Implement");
+	while (iter != _inputs.end())
+	{
+		iter->second.processor->ProcessTimer();
+		iter++;
+
+	}
+
+	//info = wstring(L"<CompositeProcessor>") + wstring(GetInstanceId()) + L"::ProcessTimer()--- Leave...";
+	//LOG_TRACE(info.c_str(), L"Implement");
+	return true;
 }
 
 bool Yap::CompositeProcessor::MapInput(const wchar_t * port, 

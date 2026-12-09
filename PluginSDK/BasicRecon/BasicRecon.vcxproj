@@ -106,7 +106,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Yapd.lib;Clientd.lib;Implementd.lib;libfftw3-3.lib;libfftw3f-3.lib;libfftw3l-3.lib;blas_win32_MTd.lib;lapack_win32_MTd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Yapd.lib;Clientd.lib;Utilitiesd.lib;Implementd.lib;libfftw3-3.lib;libfftw3f-3.lib;libfftw3l-3.lib;blas_win32_MTd.lib;lapack_win32_MTd.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(YAP_ROOT)\Lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
@@ -184,18 +184,24 @@
     <ClInclude Include="Algorithm2DWrapper.h" />
     <ClInclude Include="CalcuArea.h" />
     <ClInclude Include="ChannelDataCollector.h" />
+    <ClInclude Include="ChannelImageDataCollector.h" />
     <ClInclude Include="ChannelIterator.h" />
     <ClInclude Include="ChannelMerger.h" />
+    <ClInclude Include="ChannelSelector.h" />
     <ClInclude Include="CmrDataReader.h" />
     <ClInclude Include="ComplexSplitter.h" />
     <ClInclude Include="DataTypeConvertor.h" />
     <ClInclude Include="DcRemover.h" />
+    <ClInclude Include="DeOversampling.h" />
     <ClInclude Include="Difference.h" />
+    <ClInclude Include="DrawlineOnImage.h" />
     <ClInclude Include="Fft1D.h" />
     <ClInclude Include="Fft2D.h" />
     <ClInclude Include="Fft3D.h" />
     <ClInclude Include="FineCF.h" />
+    <ClInclude Include="Flip.h" />
     <ClInclude Include="GrayScaleUnifier.h" />
+    <ClInclude Include="IcePeFt.h" />
     <ClInclude Include="imageProcessing.h" />
     <ClInclude Include="JpegExporter.h" />
     <ClInclude Include="LinesSelector.h" />
@@ -209,7 +215,9 @@
     <ClInclude Include="NLM.h" />
     <ClInclude Include="Nlmeans.h" />
     <ClInclude Include="PhaseCorrector.h" />
+    <ClInclude Include="RadialSampling.h" />
     <ClInclude Include="SamplingMaskCreator.h" />
+    <ClInclude Include="SimpleGrid.h" />
     <ClInclude Include="SliceIterator.h" />
     <ClInclude Include="SliceMerger.h" />
     <ClInclude Include="SliceSelector.h" />
@@ -226,6 +234,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="CalcuArea.cpp" />
+    <ClCompile Include="ChanneIImageDataCollector.cpp" />
     <ClCompile Include="ChannelDataCollector.cpp" />
     <ClCompile Include="ChannelIterator.cpp" />
     <ClCompile Include="ChannelMerger.cpp">
@@ -234,6 +243,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="ChannelSelector.cpp" />
     <ClCompile Include="CmrDataReader.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
@@ -253,6 +263,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="DeOversampling.cpp" />
     <ClCompile Include="Difference.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
@@ -273,6 +284,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
       </PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="DrawlineOnImage.cpp" />
     <ClCompile Include="Fft1D.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
@@ -287,7 +299,9 @@
     </ClCompile>
     <ClCompile Include="Fft3D.cpp" />
     <ClCompile Include="FineCF.cpp" />
+    <ClCompile Include="Flip.cpp" />
     <ClCompile Include="GrayScaleUnifier.cpp" />
+    <ClCompile Include="IcePeFt.cpp" />
     <ClCompile Include="JpegExporter.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Use</PrecompiledHeader>
@@ -310,12 +324,14 @@
     <ClCompile Include="NLM.cpp" />
     <ClCompile Include="Nlmeans.cpp" />
     <ClCompile Include="PhaseCorrector.cpp" />
+    <ClCompile Include="RadialSampling.cpp" />
     <ClCompile Include="SamplingMaskCreator.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="SimpleGrid.cpp" />
     <ClCompile Include="SliceIterator.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>

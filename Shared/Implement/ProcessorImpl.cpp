@@ -4,9 +4,9 @@
 #include <algorithm>
 #include <assert.h>
 #include "Interface/Interfaces.h"
-
+#include "Utilities/CommonMethod.h"
 #include "VariableSpace.h"
-
+#include "LogUserImpl.h"
 using namespace std;
 using namespace Yap;
 
@@ -102,6 +102,8 @@ namespace _details
 		return true;
 	}
 
+	
+
 	bool ProcessorImpl::AddInput(const wchar_t * name, 
 								 unsigned int dimensions,
 								 int data_type)
@@ -131,6 +133,44 @@ namespace _details
 		}
 
 		return true;
+	}
+
+	bool ProcessorImpl::OnTimer()
+	{
+		/*
+		LOG_TRACE(L"<...> OnTimer() called", L"Implement");
+
+		wstringstream wss;
+		wss << L"<...>: instancce_id =  " << GetInstanceId() << L"  this = " <<std::hex<< reinterpret_cast<int>(this);
+		wstring ws;
+		ws = wss.str(); //»ò ss>>strtEST;
+		LOG_TRACE(ws.c_str(), L"Implement");
+		*/
+		return true;
+
+	}
+
+	bool ProcessorImpl::ProcessTimer()
+	{
+		//wstring info = wstring(L"<ProcessorImpl>") + wstring(GetInstanceId()) + L"::ProcessTimer()--- Enter...";
+		//LOG_TRACE(info.c_str(), L"ReconDemo");
+
+		
+		//---------
+		std::multimap<std::wstring, Anchor>::iterator iter;
+		iter = _links.begin();
+		
+		OnTimer();
+		while (iter!=_links.end())
+		{
+			iter->second.processor->ProcessTimer();
+			++iter;
+		}
+		
+		//info = wstring(L"<ProcessorImpl>") + wstring(GetInstanceId()) + L"::ProcessTimer()--- Leave...";
+		//LOG_TRACE(info.c_str(), L"Implement");
+		return true;
+
 	}
 
 	
@@ -235,6 +275,34 @@ namespace _details
 		_module = YapShared(module);
 	}
 
+	bool Yap::ProcessorImpl::AddASingleVarible(IData *data, wstring variable_name, int value, int data_type)
+	{
+		if (nullptr == data->GetVariables())
+		{
+			VariableSpace variable;
+			//
+			if (data_type == Yap::DataTypeComplexFloat)
+			{
+				dynamic_cast<Yap::DataObject<std::complex<float>>*>(data)->SetVariables(variable.Variables());
+			}
+			else if(data_type == Yap::DataTypeShort)
+			{
+				dynamic_cast<Yap::DataObject<unsigned short>*>(data)->SetVariables(variable.Variables());
+			}
+			else
+			{
+				assert(0);
+			}
+
+
+		}
+
+		VariableSpace variables(data->GetVariables());
+
+		variables.AddVariable(L"int", variable_name.c_str(), (variable_name + L":.").c_str());
+		variables.Set(variable_name.c_str(), static_cast<int>(value));
+		return true;
+	}
 
 };	// namepace Yap
 

@@ -140,17 +140,15 @@ using namespace Yap::details;
 JpegExporter::JpegExporter() :
 	ProcessorImpl(L"JpegExporter")
 {
-	LOG_TRACE(L"JepgExporter constructor called.", L"BasicRecon");
 	_impl = shared_ptr<JpegExporterImp>(new JpegExporterImp);
 	AddInput(L"Input", 2, DataTypeFloat | DataTypeUnsignedShort | DataTypeShort);
-	AddProperty<const wchar_t * const>(L"ExportFolder", L"", L"Set folder used to hold exported images.");
+	AddProperty<wstring>(L"ExportFolder", L"", L"Set folder used to hold exported images.");
 	AddProperty<bool>(L"StretchPixelData", true, L"Stretch pixel value from 0 to 255");
 }
 
 JpegExporter::JpegExporter(const JpegExporter& rhs)
 	: ProcessorImpl(rhs)
 {
-	LOG_TRACE(L"JepgExporter copy constructor called.", L"BasicRecon");
 	_impl = std::shared_ptr<JpegExporterImp>(new JpegExporterImp(*rhs._impl));
 }
 
@@ -167,7 +165,8 @@ bool JpegExporter::Input( const wchar_t * name, IData * data)
 	assert(_impl);
 
 	DataHelper data_helper(data);
-
+	//Check to tell if the preceding processer set the variables correctly.
+	
 	assert(data_helper.GetActualDimensionCount() == 2 && L"Input JpegExporter data must actual 2 dimensions.");
 
 	auto stretch_pixel_data = GetProperty<bool>(L"StretchPixelData");
@@ -176,19 +175,19 @@ bool JpegExporter::Input( const wchar_t * name, IData * data)
 	case DataTypeFloat:
 		_impl->ExportImage(GetDataArray<float>(data),
 			data_helper.GetWidth(), data_helper.GetHeight(),
-			GetProperty<const wchar_t * const>(L"ExportFolder"),
+			GetProperty<wstring>(L"ExportFolder").c_str(),
 			stretch_pixel_data);
 		break;
 	case DataTypeUnsignedShort:
 		_impl->ExportImage(GetDataArray<unsigned short>(data),
 			data_helper.GetWidth(), data_helper.GetHeight(),
-			GetProperty<const wchar_t* const>(L"ExportFolder"),
+			GetProperty<wstring>(L"ExportFolder").c_str(),
 			stretch_pixel_data);
 		break;
 	case DataTypeShort:
 		_impl->ExportImage(GetDataArray<short>(data),
 			data_helper.GetWidth(), data_helper.GetHeight(),
-			GetProperty<const wchar_t* const>(L"ExportFolder"),
+			GetProperty<wstring>(L"ExportFolder").c_str(),
 			stretch_pixel_data);
 		break;
 	case DataTypeUnsignedInt:
@@ -201,4 +200,5 @@ bool JpegExporter::Input( const wchar_t * name, IData * data)
 	}
 	return true;
 }
+
 

@@ -135,6 +135,21 @@ BOOST_AUTO_TEST_CASE(processors_in_pipeline)
 	processor = pipe->Find(L"zero_filling");
 	CheckProcessor(processor);
 }
+BOOST_AUTO_TEST_CASE(processor_functions)
+{
+	VariableSpace variables;
+	variables.AddVariable(L"bool", L"var1", L"var1.");
+	variables.Set(L"var1", true);
+	
+	auto data = DataObject<int>::CreateVariableObject(variables.Variables(), nullptr);
+	
+	BOOST_CHECK(data->GetVariables() != nullptr);
+	
+	VariableSpace variables2(data->GetVariables());
+	bool var1 = variables2.Get<bool>(L"var1");
+	
+	BOOST_CHECK(var1 == true);
+}
 
 BOOST_AUTO_TEST_CASE(processor_CalcuArea)
 {
@@ -247,9 +262,9 @@ BOOST_AUTO_TEST_CASE(processor_ChannelMerger)
 	auto channel_count = properties->Find(L"ChannelCount");
 	BOOST_CHECK(channel_count != nullptr);
 	BOOST_CHECK(channel_count->GetType() == VariableInt);
-	auto channel_switch = properties->Find(L"ChannelSwitch");
-	BOOST_CHECK(channel_switch != nullptr);
-	BOOST_CHECK(channel_switch->GetType() == VariableInt);
+	auto ChannelSwitch = properties->Find(L"ChannelSwitch");
+	BOOST_CHECK(ChannelSwitch != nullptr);
+	BOOST_CHECK(ChannelSwitch->GetType() == VariableInt);
 }
 
 BOOST_AUTO_TEST_CASE(processor_CmrDataReader)
@@ -283,9 +298,9 @@ BOOST_AUTO_TEST_CASE(processor_CmrDataReader)
 	auto channel_count = properties->Find(L"ChannelCount");
 	BOOST_CHECK(channel_count != nullptr);
 	BOOST_CHECK(channel_count->GetType() == VariableInt);
-	auto channel_switch = properties->Find(L"ChannelSwitch");
-	BOOST_CHECK(channel_switch != nullptr);
-	BOOST_CHECK(channel_switch->GetType() == VariableInt);
+	auto ChannelSwitch = properties->Find(L"ChannelSwitch");
+	BOOST_CHECK(ChannelSwitch != nullptr);
+	BOOST_CHECK(ChannelSwitch->GetType() == VariableInt);
 	auto GroupCount = properties->Find(L"GroupCount");
 	BOOST_CHECK(GroupCount != nullptr);
 	BOOST_CHECK(GroupCount->GetType() == VariableInt);
@@ -551,7 +566,9 @@ BOOST_AUTO_TEST_CASE(processor_JpegExporter)
 	BOOST_CHECK(inputs != nullptr);
 	auto input_port = inputs->Find(L"Input");
 	BOOST_CHECK(input_port != nullptr);
-	BOOST_CHECK(input_port->GetDataType() == (DataTypeFloat | DataTypeUnsignedShort));
+	BOOST_CHECK((input_port->GetDataType() & DataTypeFloat) == DataTypeFloat);
+	BOOST_CHECK((input_port->GetDataType() & DataTypeUnsignedShort) == DataTypeUnsignedShort);
+	BOOST_CHECK((input_port->GetDataType() & DataTypeShort) == DataTypeShort);
 	BOOST_CHECK(input_port->GetDimensionCount() == 2);
 
 	auto properties = processor->GetProperties();

@@ -81,7 +81,8 @@
     <TargetName>$(ProjectName)64</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(SolutionDir)$(Configuration)\Lib\</OutDir>
+    <OutDir>$(YAP_ROOT)\Lib\</OutDir>
+    <TargetName>$(ProjectName)d</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)$(Configuration)\Lib\</OutDir>
@@ -142,6 +143,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Clipboard.cpp" />
+    <ClCompile Include="CommonMethod.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="Markup.cpp" />
     <ClCompile Include="scrrun.c" />
@@ -150,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Clipboard.h" />
+    <ClInclude Include="CommonMethod.h" />
     <ClInclude Include="FileSystem.h" />
     <ClInclude Include="macros.h" />
     <ClInclude Include="Markup.h" />

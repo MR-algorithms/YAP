@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <complex>
+#include <algorithm>
 
 using namespace Yap;
 using namespace std;
@@ -43,7 +44,6 @@ bool GetPhase(complex<T>* input, T* phase,
 ModulePhase::ModulePhase(void) :
 	ProcessorImpl(L"ModulePhase")
 {
-	LOG_TRACE(L"ModulePhase constructor called.", L"BasicRecon");
 	AddInput(L"Input", YAP_ANY_DIMENSION, DataTypeComplexDouble | DataTypeComplexFloat);
 	AddOutput(L"Module", YAP_ANY_DIMENSION, DataTypeDouble | DataTypeFloat);
 	AddOutput(L"Phase", YAP_ANY_DIMENSION, DataTypeDouble | DataTypeFloat);
@@ -52,7 +52,6 @@ ModulePhase::ModulePhase(void) :
 Yap::ModulePhase::ModulePhase(const ModulePhase& rhs):
 	ProcessorImpl(rhs)
 {
-	LOG_TRACE(L"ModulePhase copy constructor called.", L"BasicRecon");
 }
 
 ModulePhase::~ModulePhase()
@@ -103,7 +102,21 @@ bool ModulePhase::Input(const wchar_t * port, IData * data)
 			GetModule(GetDataArray<complex<float>>(data),
 				GetDataArray<float>(module.get()),
 				input_data.GetDataSize());
+			LOG_TRACE(L"<ModulePhase> ::feed module", L"BasicRecon");
+			//TestChannelOnSlice(module.get());
 
+			{
+				DataHelper helper(module.get());
+				float * merge_cursor = Yap::GetDataArray<float>(module.get());
+				//float * merge_end = merge_cursor + helper.GetBlockSize(DimensionSlice);
+				int x = helper.GetBlockSize(DimensionSlice);
+				int y = helper.GetDataSize();
+				float * merge_end = merge_cursor + helper.GetDataSize();
+				//
+				auto result = std::minmax_element(merge_cursor, merge_end);
+				decltype(*result.first) min_data = *result.first;
+				decltype(*result.first) max_data = *result.second;
+			}
 			return Feed(L"Module", module.get());
 		}
 	}
@@ -131,4 +144,36 @@ bool ModulePhase::Input(const wchar_t * port, IData * data)
 	}
 
 	return true;
+}
+
+
+void ModulePhase::TestChannelOnSlice(IData *output)
+{
+	auto temp = output->GetDimensions();
+	Dimensions data_dimentions(output->GetDimensions());
+	DataHelper helper(output);
+	Dimension channel_dimention = helper.GetDimension(DimensionChannel);
+	Dimension read_dimention = helper.GetDimension(DimensionReadout);
+	Dimension phase_dimention = helper.GetDimension(DimensionPhaseEncoding);
+
+
+	assert(channel_dimention.length == 1);
+
+	unsigned int width = read_dimention.length;
+	unsigned int height = phase_dimention.length;
+
+	float* p = GetDataArray<float>(output);
+	assert(channel_dimention.length == 1);
+	float max = *std::max_element<float*>(p, p + width * height);
+	float max2 = *std::max_element<float*>(p, p + 5);
+	float* tempp = p + channel_dimention.start_index * 20 * width;
+	for (unsigned int i = 0; i < 5*width; i++)
+	{
+		
+		*tempp = max;
+		++tempp;
+	}
+
+	return;
+
 }

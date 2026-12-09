@@ -22,7 +22,8 @@ namespace Yap
 
 	public:
 
-		bool SetDimension(DimensionType type, unsigned int length, unsigned int start_index = 0);
+		bool SetDimensionInfo2(DimensionType type, unsigned int start_index, unsigned int length);
+		bool GetDimensionInfo2(DimensionType type, unsigned int &start_index, unsigned int & length) const;
 		unsigned int GetLength(unsigned int dimension_index);
 
 		virtual unsigned int GetDimensionCount() override;
@@ -30,11 +31,13 @@ namespace Yap
 		virtual bool GetDimensionInfo(unsigned int dimension_index,
 			DimensionType & dimension_type, unsigned int& start_index, unsigned int& length) override;
 
-		virtual bool SetDimensionInfo(unsigned int dimension_index, DimensionType dimension_type, 
+		bool SetDimensionInfo(unsigned int dimension_index, DimensionType dimension_type, 
 			unsigned int start_index, unsigned int length);
 
 		Dimensions & operator() (DimensionType type, unsigned int index, unsigned int length);
+		bool Combine(Dimensions * change);
 	private:
+
 		std::vector<Dimension> _dimension_info;
 	};
 
@@ -174,14 +177,14 @@ namespace Yap
 		}
 
 		DataObject(IVariableContainer * variables, ISharedObject * module) :
-			_dimensions {nullptr},
+			_dimensions {},
 			_variables{YapShared(variables)},
 			_module{YapShared(module)}
 		{
 			assert(variables != nullptr);
 		}
 
-
+  
 	public:
 		virtual IDimensions * GetDimensions() override
 		{

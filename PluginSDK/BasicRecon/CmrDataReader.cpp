@@ -7,6 +7,8 @@
 #include <boost\assign\list_of.hpp>
 #include <iomanip>
 #include <fstream>
+#include "Client\DataHelper.h"
+#include "Utilities\CommonMethod.h"
 
 using namespace Yap;
 using namespace std;
@@ -33,11 +35,10 @@ namespace Yap
 CmrDataReader::CmrDataReader(void) :
 	ProcessorImpl(L"CmrDataReader")
 {
-	LOG_TRACE(L"CmrDataReader constructor called.", L"BasicRecon");
 	AddInput(L"Input", 0, DataTypeUnknown);
 	AddOutput(L"Output", YAP_ANY_DIMENSION, DataTypeComplexFloat);
 
-	AddProperty<const wchar_t * const> (L"DataPath", L"", L"包含原始数据文件的文件夹。");
+	AddProperty<std::wstring> (L"DataPath", L"", L"包含原始数据文件的文件夹。");
 	AddProperty<int>(L"ChannelCount", 4, L"通道数");
 	AddProperty<int>(L"ChannelSwitch", 0xf, L"通道开关指示值"); // 00001111, select all four channels.
 	AddProperty<int>(L"GroupCount", 1, L"分组扫描数");
@@ -46,13 +47,16 @@ CmrDataReader::CmrDataReader(void) :
 CmrDataReader::CmrDataReader(const CmrDataReader& rhs)
 	: ProcessorImpl(rhs)
 {
-	LOG_TRACE(L"CmrDataReader copy constructor called.", L"BasicRecon");
 }
 
 CmrDataReader::~CmrDataReader()
 {
 }
-
+bool CmrDataReader::OnTimer()
+{
+	LOG_TRACE(L"<CmrDataRead> OnTimer::...", L"BasicRecon");
+	return true;
+}
 bool CmrDataReader::Input(const wchar_t * name, IData * data)
 {
 	// Should not pass in data to start raw data file reading.
@@ -60,6 +64,7 @@ bool CmrDataReader::Input(const wchar_t * name, IData * data)
 
 	int channel_count = GetProperty<int>(L"ChannelCount");
 	assert(channel_count > 0 && channel_count <= 32);
+	unsigned int channel_dimension_index = 0;
 	for (int channel_index = 0; channel_index < channel_count; ++channel_index)
 	{
 		unsigned int channel_mask = (1 << channel_index); // 每次循环都和0或，得到某通道0001(1),0010(2),0100(4),1000(8)
@@ -67,19 +72,20 @@ bool CmrDataReader::Input(const wchar_t * name, IData * data)
 
 		if (channel_used)
 		{
- 			if (!ReadRawData(channel_index))
+ 			if (!ReadRawData(channel_index, channel_dimension_index))
  			{
  				return false;
  			}
+			channel_dimension_index++;
 		}
 	}
 	return true;
 }
 
-bool CmrDataReader::ReadRawData(unsigned int channel_index)
+bool CmrDataReader::ReadRawData(unsigned int channel_index, int channel_dimension_index)
 {
 	std::wostringstream output;
-	output << GetProperty<const wchar_t * const>(L"DataPath") << L"\\ChannelData"
+	output << GetProperty<std::wstring>(L"DataPath") << L"\\ChannelData"
 		<< setfill(L'0') << setw(2) << channel_index + 1 << L".fid";
 
 	std::vector<float*> channel_data_buffer;
@@ -142,11 +148,16 @@ bool CmrDataReader::ReadRawData(unsigned int channel_index)
 		(DimensionPhaseEncoding, 0U, height)
 		(DimensionSlice, 0U, total_slice_count)
 		(Dimension4, 0U, dim4)
-		(DimensionChannel, channel_index, 1);
+		(DimensionChannel, channel_dimension_index, 1);
 
 	auto output_data = CreateData<complex<float>>(nullptr,
 		reinterpret_cast<complex<float>*>(raw_data_buffer), dimensions);
-
+	//Add some variables and check them.
+	unsigned int ChannelSwitch = GetProperty<int>(L"ChannelSwitch");
+	int channel_count = CommonMethod::GetChannelCountUsed(ChannelSwitch);
+	AddASingleVarible(output_data.get(), L"channel_count", channel_count, DataHelper(output_data.get()).GetDataType());
+	AddASingleVarible(output_data.get(), L"ready_phasesteps", height, DataHelper(output_data.get()).GetDataType());
+	
 	Feed(L"Output", output_data.get());
 
 	return true;
